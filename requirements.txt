@@ -16,7 +16,7 @@ jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
 nibabel==5.3.3
 numpy==1.26.4
-opencv-python-headless==4.11.0.86
+opencv-python-headless==5.1.0.95
 packaging==26.4
 python-dateutil==4.0.0
 referencing==0.37.0
