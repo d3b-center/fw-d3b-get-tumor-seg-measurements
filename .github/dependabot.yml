@@ -27,7 +27,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: fw-gear # flywheel-gear-toolkit needs one exact version
     groups:
       python-deps:
         update-types: [minor, patch]
+        # can change the measurements, and their new versions need numpy 2: one PR each
+        exclude-patterns: [nibabel, numpy, opencv-python-headless]
 
