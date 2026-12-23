@@ -27,12 +27,10 @@ def calculate_3d_volumes(mask, voxel_volume, label_mapping):
 
     # get volumes for the separate ROIs
     output_dict = {}
-    max_seg_value = np.max(mask) # maximum value in the segmentation
     for voxel_value,label in label_mapping.items():
         # Count the number of non-zero voxels (representing the mask)
         if voxel_value == 0:
-            wt_mask  = np.logical_and(mask >= 1, mask <= max_seg_value)
-            n_voxels = np.sum(wt_mask)
+            n_voxels = np.sum(mask >= 1)
             label = 'whole_tumor'
             voxel_value = 'non-zero'
         else:
