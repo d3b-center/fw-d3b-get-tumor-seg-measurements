@@ -1,4 +1,4 @@
-FROM python:3.9.7-slim-buster
+FROM python:3.12.16-slim
 
 ENV FLYWHEEL="/flywheel/v0"
 WORKDIR ${FLYWHEEL}
