@@ -38,24 +38,24 @@ The gear will take a 3D segmentation and calculate the total volume (mm³) for t
 
 ### Access
 
-The gear writes to the session metadata with the job's own API key. The user who starts it needs a Flywheel role that can edit session metadata. A gear rule is read-only by default, so it needs a role that can edit metadata too.
+The gear writes to the session metadata with the job's own API key. The user who starts it needs a Flywheel role that can edit session metadata. If a gear rule starts the gear, the role set for that rule needs the same right.
 
 ### Outputs
 
-Session metadata updated with measurements: `session.info.measurements.tumor_segm.[model_prediction/manual].[3d/2d].[measurement]`
+Session metadata updated with measurements: `session.info.measurements.tumor_segm.[model_predicted/manual].[3d/2d].[measurement]`
 
 Such as (default):
 
-- session.info.measurements.tumor_segm.[model_prediction/manual].3d.whole_tumor
-- session.info.measurements.tumor_segm.[model_prediction/manual].3d.enhancing
-- session.info.measurements.tumor_segm.[model_prediction/manual].3d.non_enhancing
-- session.info.measurements.tumor_segm.[model_prediction/manual].3d.cystic
-- session.info.measurements.tumor_segm.[model_prediction/manual].3d.edema
+- session.info.measurements.tumor_segm.[model_predicted/manual].3d.whole_tumor
+- session.info.measurements.tumor_segm.[model_predicted/manual].3d.enhancing
+- session.info.measurements.tumor_segm.[model_predicted/manual].3d.nonenhancing
+- session.info.measurements.tumor_segm.[model_predicted/manual].3d.cyst
+- session.info.measurements.tumor_segm.[model_predicted/manual].3d.edema
 
-- session.info.measurements.tumor_segm.[model_prediction/manual].2d.major_axis
-- session.info.measurements.tumor_segm.[model_prediction/manual].2d.minor_axis
-- session.info.measurements.tumor_segm.[model_prediction/manual].2d.largest_slice_index
-- session.info.measurements.tumor_segm.[model_prediction/manual].2d.cross_sectional_area
+- session.info.measurements.tumor_segm.[model_predicted/manual].2d.major_axis
+- session.info.measurements.tumor_segm.[model_predicted/manual].2d.minor_axis
+- session.info.measurements.tumor_segm.[model_predicted/manual].2d.largest_slice_index
+- session.info.measurements.tumor_segm.[model_predicted/manual].2d.cross_sectional_area
 
 Where, for 3D:
 - Whole tumor = total volume of all non-zero voxels
