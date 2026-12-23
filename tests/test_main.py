@@ -41,5 +41,16 @@ def test_run_without_tumor_logs_why_there_are_no_2d_values(tmp_path, caplog):
 
     assert set(three_d.values()) == {0}
     assert set(two_d.values()) == {None}
-    assert "no voxel has a value of exactly 1, 2, 3 or 4" in caplog.text
+    assert "no tumor voxel in the segmentation" in caplog.text
     assert "seg.nii.gz" not in caplog.text
+
+
+def test_run_measures_a_mask_whose_labels_are_not_exact_integers(tmp_path):
+    data = np.zeros((20, 20, 5), np.int16)
+    data[4:14, 4:12, 2] = 1
+    path = save_seg(tmp_path, data)
+    img = nib.load(path)
+    resaved = tmp_path / "resaved.nii.gz"
+    nib.save(nib.Nifti1Image(img.get_fdata(), img.affine, img.header), resaved)  # 1 is read back as 1.00000006
+
+    assert run(resaved) == run(path)

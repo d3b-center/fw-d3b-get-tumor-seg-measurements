@@ -27,12 +27,10 @@ def calculate_3d_volumes(mask, voxel_volume, label_mapping):
 
     # get volumes for the separate ROIs
     output_dict = {}
-    max_seg_value = np.max(mask) # maximum value in the segmentation
     for voxel_value,label in label_mapping.items():
         # Count the number of non-zero voxels (representing the mask)
         if voxel_value == 0:
-            wt_mask  = np.logical_and(mask >= 1, mask <= max_seg_value)
-            n_voxels = np.sum(wt_mask)
+            n_voxels = np.sum(mask >= 1)
             label = 'whole_tumor'
             voxel_value = 'non-zero'
         else:
@@ -46,7 +44,7 @@ def calculate_3d_volumes(mask, voxel_volume, label_mapping):
 
 def find_largest_tumor_slice(volume):
     """Find the largest tumor slice in a 3D volume."""
-    combined_tumor = np.where(np.isin(volume, [1, 2, 3, 4]), 1, 0)
+    combined_tumor = np.rint(volume) >= 1  # same whole-tumor definition as calculate_3d_volumes
     slice_areas = np.sum(combined_tumor, axis=(0, 1))
     largest_slice_index = np.argmax(slice_areas)
     log.info(f"Largest 2D Tumor Slice Index: {largest_slice_index}")
@@ -60,7 +58,7 @@ def find_major_minor_axes(slice):
     # CHAIN_APPROX_NONE: SIMPLE compresses straight runs to their end points, leaving <5 points for fitEllipse
     contours, _ = cv2.findContours(slice.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     if not contours:
-        raise ValueError("no voxel has a value of exactly 1, 2, 3 or 4")
+        raise ValueError("no tumor voxel in the segmentation")
     largest_contour = max(contours, key=cv2.contourArea)
     ellipse = cv2.fitEllipse(largest_contour)
     # for thin or tiny contours fitEllipse can return axes that are 0, NaN, or far longer than the tumor;

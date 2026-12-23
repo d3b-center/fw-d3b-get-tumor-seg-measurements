@@ -5,7 +5,9 @@ import numpy as np
 import pytest
 
 from fw_gear_functions.image_proc import (
+    calculate_3d_volumes,
     calculate_cross_section_area_ellipse,
+    find_largest_tumor_slice,
     find_major_minor_axes,
 )
 
@@ -20,6 +22,15 @@ def test_area_of_circle_slice():
     (_, (d1, d2), _) = find_major_minor_axes(mask)
     area = calculate_cross_section_area_ellipse(d1, d2)
     assert area == pytest.approx(mask.sum(), rel=0.1)
+
+
+def test_slice_and_volume_count_the_same_voxels():
+    mask = np.zeros((8, 8, 3))
+    mask[2:6, 2:6, 1] = 5  # a label above 4 is tumor
+    mask[0, 0, 0] = np.nan  # not a number is not tumor
+    index, tumor = find_largest_tumor_slice(mask)
+    assert (index, tumor.sum()) == (1, 16)
+    assert calculate_3d_volumes(mask, 1.0, {0: "background"}) == {"whole_tumor": 16}
 
 
 def test_axes_of_a_rectangle():
