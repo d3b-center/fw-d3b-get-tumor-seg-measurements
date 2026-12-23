@@ -15,7 +15,7 @@ log = logging.getLogger(__name__)
 
 def main(context: GearToolkitContext) -> None:  # pragma: no cover
     """Parse config and run."""
-    fw, file_path, file_type, config = parse_config(context)
+    file_path, file_type, config = parse_config(context)
     file_ = context.get_input("input-file")
 
     # get parent
@@ -48,7 +48,7 @@ def main(context: GearToolkitContext) -> None:  # pragma: no cover
     tumor_segm = session_info.setdefault('measurements', {}).setdefault('tumor_segm', {})
     tumor_segm[seg_type] = {'3d': threeD_dictionary, '2d': twoD_dictionary}  # only replaces this segmentation type
     session.update_info(session_info)
-    log.info(f"Updated session {session.label} metadata")
+    log.info(f"Updated session {session.id} metadata")  # not the label, it can identify a patient
 
     return 0
 

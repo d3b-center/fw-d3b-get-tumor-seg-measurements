@@ -1,0 +1,37 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        update-types: [minor, patch]
+
+  # Refreshes the @sha256: digest on the FROM line; minor and major tag bumps are ignored.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    groups:
+      base-images:
+        update-types: [patch]
+
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: fw-gear # flywheel-gear-toolkit needs one exact version
+    groups:
+      python-deps:
+        update-types: [minor, patch]
+        # can change the measurements, and their new versions need numpy 2: one PR each
+        exclude-patterns: [nibabel, numpy, opencv-python-headless]
+

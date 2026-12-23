@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, so new advisories show up without a commit
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets-and-data:
+    uses: d3b-center/flywheel-sdk-gear-template/.github/workflows/tracked-files-guard.yml@main
+
+  manifest:
+    uses: d3b-center/flywheel-sdk-gear-template/.github/workflows/manifest-check.yml@main
+
+  image:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: d3b-get-tumor-seg-measurements:ci
+      TRIVY: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the gear image
+        run: docker build -t "$IMAGE" .
+
+      - name: Tests, inside the image
+        run: |
+          docker run --rm --entrypoint python "$IMAGE" -c "import run"
+          docker run --rm -v "$PWD:/src:ro" -w /src --entrypoint sh "$IMAGE" \
+            -c "pip install -q pytest==9.2.0 && python -m pytest -p no:cacheprovider"
+
+      - name: Vulnerability scan and SBOM
+        run: |
+          mkdir reports
+          trivy() {
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache \
+              -v "$PWD/reports:/reports" "$TRIVY" image --quiet "$@" "$IMAGE"
+          }
+          trivy --format cyclonedx --output /reports/sbom.cdx.json
+          trivy --scanners vuln --severity CRITICAL,HIGH --format json --output /reports/vulnerabilities.json
+          trivy --scanners vuln --severity CRITICAL,HIGH --ignore-unfixed
+          # only a Critical with a fix available stops the merge
+          trivy --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom-and-scan
+          path: reports
