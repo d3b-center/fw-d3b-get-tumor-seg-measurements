@@ -20,3 +20,23 @@ def test_area_of_circle_slice():
     (_, (d1, d2), _) = find_major_minor_axes(mask)
     area = calculate_cross_section_area_ellipse(d1, d2)
     assert area == pytest.approx(mask.sum(), rel=0.1)
+
+
+def test_axes_of_a_rectangle():
+    mask = np.zeros((40, 40), np.uint8)
+    mask[5:25, 5:35] = 1  # its outline is only 4 points with CHAIN_APPROX_SIMPLE
+    _, axes, _ = find_major_minor_axes(mask)
+    assert (max(axes), min(axes)) == pytest.approx((35, 21), abs=1)
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        [[1] * 10],  # one voxel wide: fitEllipse returns axes of 0
+        [[1] * 40] * 4,  # fitEllipse returns a major axis of 72 for a length of 40
+        [[1, 0], [1, 1], [1, 1]],  # fitEllipse returns a major axis of over 10000
+    ],
+)
+def test_no_axes_when_the_ellipse_is_not_plausible(shape):
+    with pytest.raises(ValueError, match="no plausible ellipse"):
+        find_major_minor_axes(np.pad(np.array(shape, np.uint8), 3))
