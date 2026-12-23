@@ -54,7 +54,7 @@ jobs:
           # only a Critical with a fix available stops the merge
           trivy --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: sbom-and-scan
