@@ -72,4 +72,5 @@ CSA = 2D cross-sectional area by bidirectional measurements at slice with greate
 
 - uses __all__ non-zero voxels to calculate whole-tumor
 - support for alternative label mappings not implemented yet
-- 2D measurements may error with multi-focal tumors, will result in 'None' measurements
+- 2D measurements cover only the largest tumor region in the slice
+- 2D measurements are 'None', with a warning in the job log, when no ellipse fits that region (no tumor, or a region that is very small or one voxel wide)
