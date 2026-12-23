@@ -9,11 +9,16 @@ Versions before 0.0.8 are in the git history.
 
 ## [0.0.10] - 2026-12-22
 
+### Changed
+
+- 2D values differ from earlier versions for most tumors, because the ellipse is fitted to every outline point. Do not
+  compare them with values from 0.0.9 or older without running the gear again.
+
 ### Fixed
 
 - Rectangular and small tumor slices get 2D measurements. They were stored as `None`.
-- An ellipse that cannot be right (an axis under 1 voxel, or over twice the size of the tumor region) is stored as
-  `None`. It was stored as a number.
+- An ellipse that cannot be right (an axis under 1 voxel, or over 1.25 times the diagonal of the tumor region) is stored
+  as `None`. It was stored as a number. This happens for thin regions and for some large irregular ones.
 - When the 2D measurements are `None`, the job log says why. An unexpected error now fails the run.
 
 ## [0.0.9] - 2026-12-22

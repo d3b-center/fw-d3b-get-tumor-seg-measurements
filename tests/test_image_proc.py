@@ -33,6 +33,7 @@ def test_axes_of_a_rectangle():
     "shape",
     [
         [[1] * 10],  # one voxel wide: fitEllipse returns axes of 0
+        [[1] * 40] * 4,  # fitEllipse returns a major axis of 72 for a length of 40
         [[1, 0], [1, 1], [1, 1]],  # fitEllipse returns a major axis of over 10000
     ],
 )

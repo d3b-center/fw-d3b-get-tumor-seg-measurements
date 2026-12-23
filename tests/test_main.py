@@ -26,10 +26,20 @@ def test_run_measures_volumes_in_mm3_and_axes_on_the_largest_slice(tmp_path):
     assert two_d["cross_sectional_area"] > 0
 
 
+def test_run_keeps_the_volume_of_a_one_voxel_tumor(tmp_path):
+    data = np.zeros((10, 10, 3), np.int16)
+    data[5, 5, 1] = 1
+
+    three_d, two_d = run(save_seg(tmp_path, data))
+
+    assert three_d["whole_tumor"] == pytest.approx(6.75)
+    assert set(two_d.values()) == {None}
+
+
 def test_run_without_tumor_logs_why_there_are_no_2d_values(tmp_path, caplog):
     three_d, two_d = run(save_seg(tmp_path, np.zeros((10, 10, 3), np.int16)))
 
     assert set(three_d.values()) == {0}
     assert set(two_d.values()) == {None}
-    assert "Could not calculate 2D measurements" in caplog.text
+    assert "no tumor in the segmentation" in caplog.text
     assert "seg.nii.gz" not in caplog.text
