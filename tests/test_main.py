@@ -41,5 +41,5 @@ def test_run_without_tumor_logs_why_there_are_no_2d_values(tmp_path, caplog):
 
     assert set(three_d.values()) == {0}
     assert set(two_d.values()) == {None}
-    assert "no tumor in the segmentation" in caplog.text
+    assert "no voxel has a value of exactly 1, 2, 3 or 4" in caplog.text
     assert "seg.nii.gz" not in caplog.text

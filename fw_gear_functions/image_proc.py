@@ -60,7 +60,7 @@ def find_major_minor_axes(slice):
     # CHAIN_APPROX_NONE: SIMPLE compresses straight runs to their end points, leaving <5 points for fitEllipse
     contours, _ = cv2.findContours(slice.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     if not contours:
-        raise ValueError("no tumor in the segmentation")
+        raise ValueError("no voxel has a value of exactly 1, 2, 3 or 4")
     largest_contour = max(contours, key=cv2.contourArea)
     ellipse = cv2.fitEllipse(largest_contour)
     # for thin or tiny contours fitEllipse can return axes that are 0, NaN, or far longer than the tumor;
