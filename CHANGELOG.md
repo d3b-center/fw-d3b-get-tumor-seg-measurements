@@ -7,6 +7,13 @@ Versions before 0.0.8 are in the git history.
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-22
+
+### Fixed
+
+- The 2D slice is chosen with the same tumor definition as the 3D volume: values are rounded, and every label of 1 or
+  more counts. A mask that was loaded and saved again could lose its 2D values or get them from the wrong slice.
+
 ## [0.0.10] - 2026-12-22
 
 ### Changed
